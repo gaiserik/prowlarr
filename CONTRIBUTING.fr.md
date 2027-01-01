@@ -36,8 +36,10 @@ Ajouter le correctif au tableau de [SECURITY.fr.md](SECURITY.fr.md#gestion-des-c
 |---|---|---|
 | `build` | PR, `main`, lundi, manuel | Lint, build, tests, scan. Sur `main`, publie ensuite sur ghcr.io, signe l'image et crée une release à chaque nouvelle version |
 | `codeql` | PR, `main`, lundi | Analyse les workflows et la sonde de santé |
-| `update` | chaque jour, manuel | Ouvre une PR si Prowlarr a une nouvelle version stable |
+| `update` | deux fois par jour, manuel | Fusionne les PR des bots dont tous les contrôles sont passés et publie, puis ouvre une PR si Prowlarr a une nouvelle version stable |
 | Dependabot | chaque semaine | Ouvre des PR pour les images de base et les actions, sauf les versions majeures de Node et .NET, qui suivent Prowlarr |
+
+Les PR qui modifient `.github/` ne sont jamais fusionnées automatiquement. Pour arrêter la fusion automatique, supprimer le job `merge` et `needs: merge` dans `update.yml`.
 
 Réglage à activer une fois pour `update` : *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
 

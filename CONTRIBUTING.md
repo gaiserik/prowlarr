@@ -36,8 +36,10 @@ Add the patch to the table in [SECURITY.md](SECURITY.md#cve-handling). If it no 
 |---|---|---|
 | `build` | PR, `main`, Monday, manual | Lint, build, tests, scan. On `main`, then publishes to ghcr.io, signs the image and creates a release for each new version |
 | `codeql` | PR, `main`, Monday | Analyzes the workflows and the health probe |
-| `update` | every day, manual | Opens a PR if Prowlarr has a new stable version |
+| `update` | twice a day, manual | Merges the bot PRs whose checks have all passed and publishes, then opens a PR if Prowlarr has a new stable version |
 | Dependabot | every week | Opens PRs for base images and actions, except Node and .NET major versions, which follow Prowlarr |
+
+PRs that change `.github/` are never merged automatically. To stop automatic merging, delete the `merge` job and `needs: merge` in `update.yml`.
 
 One-time setting for `update`: *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
 
