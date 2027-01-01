@@ -114,7 +114,7 @@ flowchart LR
   I --> T["Tests"] --> V["Trivy scan"] --> R["ghcr.io"]
 ```
 
-A new stable Prowlarr version opens a pull request automatically. The full picture is in [Architecture](docs/architecture.md).
+New stable Prowlarr versions and base images are tested, merged and published automatically. If a check fails, nothing is published. The full picture is in [Architecture](docs/architecture.md).
 
 ## Documentation
 

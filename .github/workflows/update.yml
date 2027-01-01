@@ -1,15 +1,35 @@
 name: update
-# Opens a pull request when Prowlarr publishes a stable version.
-# Ouvre une pull request quand Prowlarr publie une version stable.
+# Merges the tested updates, then opens a pull request if Prowlarr has a new stable version.
+# Fusionne les mises à jour testées, puis ouvre une pull request si Prowlarr a une nouvelle version stable.
 on:
   schedule:
-    - cron: "43 4 * * *"
+    # The second run merges what the first one opened.
+    # Le second passage fusionne ce que le premier a ouvert.
+    - cron: "43 4,6 * * *"
   workflow_dispatch:
 
 permissions: {}
+concurrency: update
 
 jobs:
+  merge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: write # runs / lance build.yml
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main, persist-credentials: false }
+      - run: scripts/merge.sh
+
   update:
+    needs: merge
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -20,6 +40,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: main }
       - name: New version / Nouvelle version
         run: |
           git config user.name 'github-actions[bot]'
@@ -33,9 +54,9 @@ jobs:
           git commit -qam "Prowlarr $version"
           git push -q origin "$branch"
           gh pr create --base main --head "$branch" --title "Prowlarr $version" \
-            --body "**English**: version and commit updated by scripts/update.sh. Read the release notes before merging. If a file in patches/ no longer applies, check whether Prowlarr has included the fix, then remove or adapt it.
+            --body "**English**: version and commit updated by scripts/update.sh. Merged automatically once all checks pass. If a file in patches/ no longer applies, check whether Prowlarr has included the fix, then remove or adapt it.
 
-          **Français** : version et commit mis à jour par scripts/update.sh. Lire les notes de version avant de fusionner. Si un correctif de patches/ ne s'applique plus, vérifier si Prowlarr l'a intégré, puis le supprimer ou l'adapter."
+          **Français** : version et commit mis à jour par scripts/update.sh. Fusion automatique quand tous les contrôles sont passés. Si un correctif de patches/ ne s'applique plus, vérifier si Prowlarr l'a intégré, puis le supprimer ou l'adapter."
           # A PR opened with GITHUB_TOKEN does not trigger CI by itself.
           # Une PR ouverte avec GITHUB_TOKEN ne déclenche pas la CI toute seule.
           gh workflow run build.yml --ref "$branch"
