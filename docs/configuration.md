@@ -45,7 +45,7 @@ The default port is 5432. Prowlarr does not migrate data from SQLite to PostgreS
 | `/tmp` | read and write, in memory, 64 MB | Temporary files |
 | everything else | read-only | Application and libraries |
 
-`compose.yaml` limits the container to 512 MB of memory and 200 processes. If Docker stops it for lack of memory, raise `mem_limit`.
+`compose.yaml` limits the container to 512 MB of memory, 200 processes and 30 MB of logs. If Docker stops it for lack of memory, raise `mem_limit`.
 
 ---
 

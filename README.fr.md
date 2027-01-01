@@ -47,11 +47,18 @@ services:
       - config:/config
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 volumes:
   config:
@@ -68,6 +75,7 @@ Ouvrir **http://votre-serveur:9696** et choisir un identifiant : c'est tout.
 docker run -d --name prowlarr --restart unless-stopped \
   -p 9696:9696 -v prowlarr_config:/config \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+  --memory 512m --pids-limit 200 --log-opt max-size=10m --log-opt max-file=3 \
   ghcr.io/gaiserik/prowlarr:latest
 ```
 
@@ -96,7 +104,8 @@ Chaque build passe ces contrôles, et rien n'est publié si l'un d'eux échoue :
 | Vulnérabilités connues et secrets dans l'image | [Trivy](https://trivy.dev) | À chaque build, et chaque lundi |
 | Code des workflows et de la sonde de santé | CodeQL | À chaque changement, et chaque lundi |
 | Ni shell, ni fichier setuid, utilisateur non-root | `scripts/test.sh` | À chaque build |
-| Démarrage, API, redémarrage et arrêt en mode verrouillé | `scripts/test.sh` | À chaque build |
+| Démarrage, API, redémarrage et arrêt en mode verrouillé, en amd64 et arm64 | `scripts/test.sh` | À chaque build |
+| Mise à jour depuis l'image publiée, avec ses données | `scripts/test.sh` | À chaque build |
 | Qualité du Dockerfile et des scripts | hadolint, ShellCheck, `go vet` | À chaque build |
 
 Toute vulnérabilité **haute ou critique** qui a un correctif bloque la publication. Le rapport du scan est en bas de chaque [build](https://github.com/gaiserik/prowlarr/actions/workflows/build.yml?query=branch%3Amain). Chaque image est signée. Détails et limites dans [Sécurité](SECURITY.fr.md).
@@ -114,7 +123,7 @@ flowchart LR
   I --> T["Tests"] --> V["Scan Trivy"] --> R["ghcr.io"]
 ```
 
-Les nouvelles versions stables de Prowlarr et les images de base sont testées, fusionnées et publiées automatiquement. Si un contrôle échoue, rien n'est publié. Le détail se trouve dans [Architecture](docs/architecture.fr.md).
+Les nouvelles versions stables de Prowlarr et les images de base sont testées, fusionnées et publiées automatiquement. Une nouvelle version majeure vous est laissée, car elle modifie la base sans retour possible. Si un contrôle échoue, rien n'est publié. Le détail se trouve dans [Architecture](docs/architecture.fr.md).
 
 ## Documentation
 

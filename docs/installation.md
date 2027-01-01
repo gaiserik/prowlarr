@@ -8,8 +8,9 @@
 |---|---|
 | `ghcr.io/gaiserik/prowlarr:latest` | Always the newest release; simplest |
 | `ghcr.io/gaiserik/prowlarr:3.2.1.5871` | A given Prowlarr version; you choose when to update |
+| `ghcr.io/gaiserik/prowlarr:3.2.1.5871-rN` | One exact build, which never changes |
 
-Both support amd64 and arm64, and no login is required. A version can be published again with newer base images; for an immutable reference, use the digest shown in the [releases](https://github.com/gaiserik/prowlarr/releases) or the CI summary.
+All support amd64 and arm64, and no login is required. The first two tags move when the image is rebuilt with newer base images. A tag ending in `-rN`, where `N` is the build number, does not. The [releases](https://github.com/gaiserik/prowlarr/releases) and the CI summary give the latest one, with its digest.
 
 Use the [`compose.yaml`](../compose.yaml) of this repository:
 
