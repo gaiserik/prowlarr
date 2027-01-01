@@ -45,7 +45,7 @@ Le port par défaut est 5432. Prowlarr ne migre pas les données de SQLite vers 
 | `/tmp` | lecture et écriture, en mémoire, 64 Mo | Fichiers temporaires |
 | le reste | lecture seule | Application et bibliothèques |
 
-`compose.yaml` limite le conteneur à 512 Mo de mémoire et 200 processus. Si Docker l'arrête par manque de mémoire, augmenter `mem_limit`.
+`compose.yaml` limite le conteneur à 512 Mo de mémoire, 200 processus et 30 Mo de logs. Si Docker l'arrête par manque de mémoire, augmenter `mem_limit`.
 
 ---
 

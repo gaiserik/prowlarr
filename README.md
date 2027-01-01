@@ -47,11 +47,18 @@ services:
       - config:/config
     read_only: true
     tmpfs:
-      - /tmp
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
 
 volumes:
   config:
@@ -68,6 +75,7 @@ Open **http://your-server:9696** and choose a login: that's it.
 docker run -d --name prowlarr --restart unless-stopped \
   -p 9696:9696 -v prowlarr_config:/config \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+  --memory 512m --pids-limit 200 --log-opt max-size=10m --log-opt max-file=3 \
   ghcr.io/gaiserik/prowlarr:latest
 ```
 
@@ -96,7 +104,8 @@ Every build goes through these checks, and nothing is published if one of them f
 | Known vulnerabilities and secrets in the image | [Trivy](https://trivy.dev) | Every build, and every Monday |
 | Workflow and health probe code | CodeQL | Every change, and every Monday |
 | No shell, no setuid file, non-root user | `scripts/test.sh` | Every build |
-| Start, API, restart and stop under locked-down settings | `scripts/test.sh` | Every build |
+| Start, API, restart and stop under locked-down settings, on amd64 and arm64 | `scripts/test.sh` | Every build |
+| Update from the published image, with its data | `scripts/test.sh` | Every build |
 | Dockerfile and script quality | hadolint, ShellCheck, `go vet` | Every build |
 
 Any **high or critical** vulnerability that has a fix blocks the release. The scan report is at the bottom of each [build](https://github.com/gaiserik/prowlarr/actions/workflows/build.yml?query=branch%3Amain). Every image is signed. Details and limits are in [Security](SECURITY.md).
@@ -114,7 +123,7 @@ flowchart LR
   I --> T["Tests"] --> V["Trivy scan"] --> R["ghcr.io"]
 ```
 
-New stable Prowlarr versions and base images are tested, merged and published automatically. If a check fails, nothing is published. The full picture is in [Architecture](docs/architecture.md).
+New stable Prowlarr versions and base images are tested, merged and published automatically. A new major version is left to you, because it changes the database with no way back. If a check fails, nothing is published. The full picture is in [Architecture](docs/architecture.md).
 
 ## Documentation
 

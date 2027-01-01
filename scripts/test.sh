@@ -2,6 +2,8 @@
 # Checks an image under the locked-down production settings.
 # Vérifie une image dans les conditions de production verrouillées.
 #   scripts/test.sh [IMAGE]
+# PREVIOUS=IMAGE also tests the update from that image, with its data.
+# PREVIOUS=IMAGE teste aussi la mise à jour depuis cette image, avec ses données.
 set -euo pipefail
 
 image=${1:-prowlarr:dev}
@@ -51,9 +53,12 @@ echo "== $image: locked-down run / exécution verrouillée"
 data=$(docker inspect -f '{{range $k, $v := .Config.Volumes}}{{println $k}}{{end}}' "$image" | head -1)
 mount=()
 [ -z "$data" ] || mount=(-v "$vol:$data")
-docker run -d --name "$ctr" --read-only --tmpfs /tmp:size=64m,mode=1777,noexec,nosuid,nodev \
-  --cap-drop ALL --security-opt no-new-privileges:true --memory 512m --pids-limit 200 \
-  "${mount[@]}" "$image" >/dev/null
+start() {
+  docker run -d --name "$ctr" --read-only --tmpfs /tmp:size=64m,mode=1777,noexec,nosuid,nodev \
+    --cap-drop ALL --security-opt no-new-privileges:true --memory 512m --pids-limit 200 \
+    "${mount[@]}" "$1" >/dev/null
+}
+start "$image"
 verify "starts and becomes healthy / démarre et devient healthy" wait_healthy
 
 verify "version, API and UI / version, API et interface" "$(dirname "$0")/test-app.sh" "$ctr"
@@ -72,6 +77,26 @@ docker rm -fv "$ctr" >/dev/null
 docker run -d --name "$ctr" --read-only --tmpfs /tmp --cap-drop ALL \
   -e PROWLARR__SERVER__URLBASE=/prowlarr "$image" >/dev/null
 verify "healthy with a URL base / healthy avec une URL de base" wait_healthy
+
+if [ -n "${PREVIOUS:-}" ]; then
+  echo "== $PREVIOUS -> $image: update / mise à jour"
+  here=$(dirname "$0")
+  docker rm -fv "$ctr" >/dev/null
+  docker volume rm "$vol" >/dev/null
+  start "$PREVIOUS"
+  # A broken published image must not block the one that fixes it.
+  # Une image publiée cassée ne doit pas bloquer celle qui la corrige.
+  if wait_healthy && "$here/test-data.sh" "$ctr" write; then
+    docker stop -t 20 "$ctr" >/dev/null
+    docker rm "$ctr" >/dev/null
+    start "$image"
+    verify "healthy with the existing data / healthy avec les données existantes" wait_healthy
+    verify "version, API and UI / version, API et interface" "$here/test-app.sh" "$ctr"
+    verify "data kept / données conservées" "$here/test-data.sh" "$ctr" check
+  else
+    echo "::warning::$PREVIOUS does not start, update not tested / ne démarre pas, mise à jour non testée"
+  fi
+fi
 
 [ "$failures" -eq 0 ] || { echo "failures / échecs: $failures"; exit 1; }
 echo "All good / Tout est bon"
