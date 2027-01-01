@@ -1,0 +1,46 @@
+# Contributing
+
+**English** · [Français](CONTRIBUTING.fr.md)
+
+## Develop
+
+Requirements: Docker with BuildKit, Bash, Make, curl and Git. `make update` also needs jq. Node, .NET and Go stay inside the build containers.
+
+| Command | Effect |
+|---|---|
+| `make build` | Builds `prowlarr:dev` |
+| `make run` | Runs `prowlarr:dev` on <http://127.0.0.1:9696>, with data deleted on stop |
+| `make test` | Starts the locked-down image and checks its content, the API, restart and stop |
+| `make scan` | Looks for high and critical CVEs |
+| `make lint` | hadolint, ShellCheck and probe tests |
+| `make check` | All of the above |
+| `make update` | Moves to the latest stable Prowlarr version |
+
+Run `make check` before opening a PR, and record any user-visible change in the changelog. Documentation exists in English (`X.md`) and French (`X.fr.md`): update both.
+
+## Patch Prowlarr
+
+A `patches/*.patch` file is applied to the sources before the server is compiled. It does not affect the web UI.
+
+```sh
+git clone --branch v3.2.1.5871 --depth 1 https://github.com/Prowlarr/Prowlarr /tmp/prowlarr
+# edit /tmp/prowlarr, then from this repository:
+git -C /tmp/prowlarr diff > patches/patch-name.patch
+```
+
+Add the patch to the table in [SECURITY.md](SECURITY.md#cve-handling). If it no longer applies after an update, the build fails: check whether Prowlarr has included it, then remove or adapt it.
+
+## CI
+
+| Workflow | Trigger | Effect |
+|---|---|---|
+| `build` | PR, `main`, Monday, manual | Lint, build, tests, scan. On `main`, then publishes to ghcr.io, signs the image and creates a release for each new version |
+| `codeql` | PR, `main`, Monday | Analyzes the workflows and the health probe |
+| `update` | every day, manual | Opens a PR if Prowlarr has a new stable version |
+| Dependabot | every week | Opens PRs for base images and actions, except Node and .NET major versions, which follow Prowlarr |
+
+One-time setting for `update`: *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
+
+---
+
+← [Security](SECURITY.md) · [Home](README.md) · [Changelog](CHANGELOG.md) →

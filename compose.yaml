@@ -1,0 +1,26 @@
+services:
+  prowlarr:
+    image: ghcr.io/gaiserik/prowlarr:latest
+    container_name: prowlarr
+    restart: unless-stopped
+    ports:
+      - "9696:9696"
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      - config:/config
+    # Hardening: the image works as is under these limits.
+    # Hardening : l'image fonctionne telle quelle avec ces restrictions.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 200
+
+volumes:
+  config:
+    name: prowlarr_config

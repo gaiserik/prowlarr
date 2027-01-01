@@ -1,0 +1,5 @@
+.env
+*.tar
+trivy.sarif
+trivy.txt
+sbom.spdx.json

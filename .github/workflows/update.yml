@@ -1,0 +1,41 @@
+name: update
+# Opens a pull request when Prowlarr publishes a stable version.
+# Ouvre une pull request quand Prowlarr publie une version stable.
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # runs / lance build.yml
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: New version / Nouvelle version
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          scripts/update.sh
+          git diff --quiet && exit 0
+          version=$(sed -n 's/^ARG VERSION=//p' Dockerfile)
+          branch="update/$version"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then exit 0; fi
+          git switch -qc "$branch"
+          git commit -qam "Prowlarr $version"
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" --title "Prowlarr $version" \
+            --body "**English**: version and commit updated by scripts/update.sh. Read the release notes before merging. If a file in patches/ no longer applies, check whether Prowlarr has included the fix, then remove or adapt it.
+
+          **Français** : version et commit mis à jour par scripts/update.sh. Lire les notes de version avant de fusionner. Si un correctif de patches/ ne s'applique plus, vérifier si Prowlarr l'a intégré, puis le supprimer ou l'adapter."
+          # A PR opened with GITHUB_TOKEN does not trigger CI by itself.
+          # Une PR ouverte avec GITHUB_TOKEN ne déclenche pas la CI toute seule.
+          gh workflow run build.yml --ref "$branch"

@@ -1,0 +1,5 @@
+# CVEs accepted for now. Each entry needs: id, statement (why) and expired_at (date
+# after which CI blocks again).
+# CVE acceptées temporairement. Pour chaque entrée : id, statement (pourquoi) et
+# expired_at (date après laquelle la CI bloque de nouveau).
+vulnerabilities: []

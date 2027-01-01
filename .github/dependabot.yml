@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Base images: tracks the tag and digest of every FROM.
+  # Images de base : suit le tag et le digest de chaque FROM.
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      bases: { patterns: ["*"] }
+    # Node and .NET major versions are the ones Prowlarr uses.
+    # Les versions majeures de Node et .NET sont celles que Prowlarr utilise.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
